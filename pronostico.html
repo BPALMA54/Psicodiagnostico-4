@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsicoPronóstico · DSM-5</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+:root {
+  --navy:#1A4E8F; --navy-dark:#0f2e56; --navy-light:#2563b0;
+  --green:#1d7d4a; --green-bg:#e8f8ef; --green-border:#a3d9b8;
+  --red:#c0392b; --red-bg:#fde8e6; --red-border:#f5b7b1;
+  --amber:#b45309; --amber-bg:#fffbeb; --amber-border:#fcd34d;
+  --purple:#6d28d9; --purple-bg:#f5f3ff; --purple-border:#c4b5fd;
+  --bg:#f5f7fa; --surface:#fff; --border:#d4dde8;
+  --text:#1a1f2e; --muted:#6b7c9a;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ── SPLASH ── */
+#screen-splash{
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--navy-dark) 0%,#1a3a6b 100%);
+  min-height:100vh;
+}
+.splash-card{
+  background:var(--surface);border-radius:10px;padding:52px 44px;
+  width:440px;max-width:95vw;box-shadow:0 24px 64px rgba(0,0,0,.32);
+}
+.splash-logo{font-family:var(--mono);font-size:22px;color:var(--navy);margin-bottom:4px;}
+.splash-logo span{color:var(--navy-light);}
+.splash-sub{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:36px;}
+.role-tabs{display:flex;gap:0;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:28px;}
+.role-tab{flex:1;padding:10px;text-align:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:#f8faff;color:var(--muted);transition:all .15s;}
+.role-tab.active{background:var(--navy);color:#fff;}
+.role-section{display:none;}
+.role-section.active{display:block;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:5px;}
+.field input,.field select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:5px;font-family:var(--sans);font-size:14px;transition:border-color .2s;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--navy);}
+.btn-main{width:100%;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:5px;font-family:var(--mono);font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;margin-top:4px;}
+.btn-main:hover{background:var(--navy-light);}
+.err{color:var(--red);font-size:12px;margin-top:6px;display:none;}
+
+/* ── HEADER ── */
+#app-header{
+  background:var(--navy-dark);border-bottom:3px solid var(--navy-light);
+  padding:0 24px;display:flex;align-items:center;justify-content:space-between;
+  height:58px;position:sticky;top:0;z-index:100;
+}
+.h-logo{font-family:var(--mono);font-size:13px;color:#fff;letter-spacing:.06em;}
+.h-logo span{color:#64b5f6;}
+.h-badge{font-family:var(--mono);font-size:11px;color:#90caf9;background:rgba(100,181,246,.12);padding:4px 10px;border-radius:3px;border:1px solid rgba(100,181,246,.2);}
+.h-right{display:flex;align-items:center;gap:10px;}
+.h-btn{font-family:var(--mono);font-size:11px;color:#90caf9;background:rgba(100,181,246,.1);padding:5px 12px;border-radius:3px;border:1px solid rgba(100,181,246,.2);cursor:pointer;}
+.h-btn:hover{background:rgba(100,181,246,.2);}
+
+/* ── NAV ── */
+#app-nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;position:sticky;top:58px;z-index:90;}
+.nav-tab{padding:13px 20px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.nav-tab:hover{color:var(--navy);}
+.nav-tab.active{color:var(--navy);border-bottom-color:var(--navy);background:#f0f4ff;}
+
+/* ── MAIN ── */
+.page{display:none;max-width:960px;margin:0 auto;padding:32px 20px;}
+.page.active{display:block;}
+.sec-eyebrow{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.sec-title{font-size:21px;font-weight:600;color:var(--navy-dark);margin-bottom:6px;}
+.sec-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:28px;}
+
+/* ── DISORDER SELECTOR ── */
+.disorder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:28px;}
+.d-btn{padding:13px 15px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--text);text-align:left;transition:all .15s;position:relative;}
+.d-btn:hover{border-color:var(--navy);color:var(--navy);background:#f0f4ff;}
+.d-btn.selected{border-color:var(--navy);background:var(--navy);color:#fff;}
+.d-btn .d-tag{display:block;font-size:10px;font-weight:400;margin-top:2px;opacity:.7;font-family:var(--mono);}
+.d-btn .d-status{position:absolute;top:10px;right:10px;font-size:10px;font-family:var(--mono);}
+
+/* ── THEORY CARD ── */
+.theory-nav{display:flex;gap:0;margin-bottom:20px;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;}
+.t-tab{flex:1;padding:9px;text-align:center;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;background:#f8faff;color:var(--muted);transition:all .15s;border-right:1px solid var(--border);}
+.t-tab:last-child{border-right:none;}
+.t-tab.active{background:var(--navy);color:#fff;}
+.t-tab.locked{opacity:.4;cursor:not-allowed;}
+.t-panel{display:none;}
+.t-panel.active{display:block;}
+
+.theory-block{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:24px;margin-bottom:16px;}
+.theory-block h3{font-size:14px;font-weight:600;color:var(--navy-dark);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.theory-block h3 .icon{font-size:16px;}
+.theory-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.theory-list li{font-size:13px;line-height:1.5;padding:8px 12px;border-radius:5px;border-left:3px solid;}
+.theory-list li.good{background:#f0fdf4;border-color:var(--green);color:#14532d;}
+.theory-list li.bad{background:#fef2f2;border-color:var(--red);color:#7f1d1d;}
+.theory-list li.neutral{background:#f0f4ff;border-color:var(--navy);color:var(--navy-dark);}
+.theory-list li.tech{background:var(--purple-bg);border-color:var(--purple);color:#3b0764;}
+.theory-list li.warn{background:var(--amber-bg);border-color:#d97706;color:#78350f;}
+.theory-list li strong{display:block;font-size:12px;font-weight:600;margin-bottom:2px;}
+
+/* ── QUIZ (within theory) ── */
+.quiz-gate{background:var(--surface);border:1.5px solid var(--navy);border-radius:8px;padding:24px;margin-top:20px;}
+.quiz-gate h3{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+.quiz-gate p{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.q-item{margin-bottom:18px;}
+.q-text{font-size:13px;font-weight:600;color:var(--navy-dark);margin-bottom:10px;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:7px;}
+.q-opt{padding:9px 13px;border:1.5px solid var(--border);border-radius:5px;cursor:pointer;font-size:12px;transition:all .15s;background:#fff;text-align:left;}
+.q-opt:hover:not(:disabled){border-color:var(--navy);background:#f0f4ff;}
+.q-opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);font-weight:600;}
+.q-opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.q-opt.reveal{border-color:var(--green);background:var(--green-bg);}
+.q-opt:disabled{cursor:default;}
+.q-fb{font-size:12px;margin-top:6px;padding:7px 10px;border-radius:4px;display:none;line-height:1.5;}
+.q-fb.ok{background:var(--green-bg);color:var(--green);}
+.q-fb.fail{background:var(--red-bg);color:var(--red);}
+.btn-check-quiz{margin-top:16px;padding:10px 24px;background:var(--navy);color:#fff;border:none;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;}
+.btn-check-quiz:hover{background:var(--navy-light);}
+.quiz-result{margin-top:14px;padding:12px 16px;border-radius:6px;font-size:13px;display:none;}
+.quiz-result.pass{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green);}
+.quiz-result.fail{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red);}
+
+/* ── CASE APPLICATION ── */
+.case-box{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:22px;margin-bottom:16px;}
+.case-box h3{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.vignette{background:#f8faff;border-left:4px solid var(--navy);padding:14px 18px;border-radius:0 5px 5px 0;font-size:13px;line-height:1.7;margin-bottom:4px;}
+.prog-label{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.prognosis-opts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.prog-opt{padding:9px 18px;border:1.5px solid var(--border);border-radius:5px;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;background:#fff;}
+.prog-opt:hover:not(:disabled){border-color:var(--navy);}
+.prog-opt.selected-fav{border-color:var(--green);background:var(--green-bg);color:var(--green);}
+.prog-opt.selected-res{border-color:var(--amber);background:var(--amber-bg);color:var(--amber);}
+.prog-opt.selected-grav{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.prog-opt:disabled{cursor:default;opacity:.7;}
+
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+@media(max-width:580px){.rec-grid{grid-template-columns:1fr;}}
+.rec-opt{padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;cursor:pointer;font-size:12px;line-height:1.4;transition:all .15s;background:#fff;text-align:left;}
+.rec-opt:hover:not(:disabled){border-color:var(--navy);background:#f0f4ff;}
+.rec-opt.selected{border-color:var(--navy);background:#e8f0ff;font-weight:600;}
+.rec-opt.correct-ans{border-color:var(--green);background:var(--green-bg);}
+.rec-opt.wrong-ans{border-color:var(--red);background:var(--red-bg);}
+.rec-opt:disabled{cursor:default;}
+.rec-counter{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:8px;}
+
+.justif-area{margin-top:10px;}
+.justif-area label{font-size:12px;font-weight:600;color:var(--navy);display:block;margin-bottom:5px;}
+.justif-area textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-family:var(--sans);font-size:12px;resize:vertical;min-height:80px;transition:border-color .2s;}
+.justif-area textarea:focus{outline:none;border-color:var(--navy);}
+
+.btn-submit-app{padding:11px 28px;background:var(--navy);color:#fff;border:none;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;margin-top:14px;}
+.btn-submit-app:hover{background:var(--navy-light);}
+
+.app-result{margin-top:14px;padding:16px;border-radius:6px;display:none;font-size:13px;line-height:1.6;}
+.app-result.ok{background:var(--green-bg);border:1px solid var(--green-border);}
+.app-result.partial{background:var(--amber-bg);border:1px solid var(--amber-border);}
+.app-result h4{font-weight:600;margin-bottom:6px;}
+
+/* ── PROGRESS PAGE ── */
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:24px;}
+.prog-card{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:18px;}
+.prog-card h4{font-size:13px;font-weight:600;color:var(--navy-dark);margin-bottom:10px;}
+.stage-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;}
+.stage-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.stage-dot.done{background:var(--green);}
+.stage-dot.pending{background:var(--border);}
+.stage-dot.locked{background:var(--muted);}
+
+/* ── DOCENTE PANEL ── */
+.doc-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:24px;}
+.doc-stat{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:14px 18px;}
+.doc-stat .v{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--navy);}
+.doc-stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.doc-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.doc-tab{padding:11px 18px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.doc-tab:hover{color:var(--navy);}
+.doc-tab.active{color:var(--navy);border-bottom-color:var(--navy);background:#f0f4ff;}
+.doc-panel{display:none;}
+.doc-panel.active{display:block;}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:8px;overflow:hidden;border:1.5px solid var(--border);font-size:12px;}
+thead{background:#f0f4ff;}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);border-bottom:1px solid var(--border);}
+td{padding:9px 14px;border-bottom:1px solid #f5f7fa;vertical-align:top;line-height:1.4;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbff;}
+.badge{display:inline-block;padding:2px 7px;border-radius:3px;font-family:var(--mono);font-size:10px;font-weight:600;}
+.b-green{background:var(--green-bg);color:var(--green);}
+.b-red{background:var(--red-bg);color:var(--red);}
+.b-amber{background:var(--amber-bg);color:var(--amber);}
+.b-blue{background:#e8f0ff;color:var(--navy);}
+.filters{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.filters select,.filters input{padding:7px 11px;border:1.5px solid var(--border);border-radius:5px;font-size:12px;background:#fff;}
+.filters select:focus,.filters input:focus{outline:none;border-color:var(--navy);}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.auto-lbl{font-family:var(--mono);font-size:10px;color:var(--muted);}
+
+/* toast */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--navy-dark);color:#fff;padding:10px 18px;border-radius:5px;font-size:12px;font-family:var(--mono);opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;}
+#toast.show{opacity:1;}
+
+.locked-msg{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:6px;padding:14px 16px;font-size:13px;color:var(--amber);margin-top:16px;}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-card">
+    <div class="splash-logo">Psico<span>Pronóstico</span></div>
+    <div class="splash-sub">Pronóstico e Intervención DSM-5 · UPS Guayaquil</div>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="setRole('student')">Estudiante</div>
+      <div class="role-tab" onclick="setRole('teacher')">Docente</div>
+    </div>
+    <div class="role-section active" id="rs-student">
+      <div class="field"><label>Nombre completo</label><input id="inp-nombre" type="text" placeholder="Ej: Lucía Fernández Mora"></div>
+      <div class="field"><label>Paralelo</label>
+        <select id="inp-paralelo"><option value="">Seleccionar...</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      </div>
+      <button class="btn-main" onclick="loginStudent()">Ingresar →</button>
+    </div>
+    <div class="role-section" id="rs-teacher">
+      <div class="field"><label>Contraseña</label><input id="inp-pwd" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginTeacher()"></div>
+      <button class="btn-main" onclick="loginTeacher()">Ingresar →</button>
+      <div class="err" id="pwd-err">Contraseña incorrecta.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="screen-app" class="screen">
+  <header id="app-header">
+    <div class="h-logo">Psico<span>Pronóstico</span></div>
+    <div class="h-right">
+      <div class="h-badge" id="h-badge">—</div>
+      <div class="h-btn" onclick="logout()">Salir</div>
+    </div>
+  </header>
+  <div id="app-nav">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- STUDENT PAGES -->
+  <div class="page active" id="page-aprender">
+    <div class="sec-eyebrow">Módulo 1</div>
+    <div class="sec-title">Aprende el Pronóstico e Intervención</div>
+    <div class="sec-desc">Selecciona un diagnóstico. Estudia la teoría, supera el quiz y desbloquea la aplicación clínica.</div>
+    <div class="disorder-grid" id="dg-aprender"></div>
+    <div id="theory-container"></div>
+  </div>
+
+  <div class="page" id="page-aplicar">
+    <div class="sec-eyebrow">Módulo 2</div>
+    <div class="sec-title">Aplica en el Caso Clínico</div>
+    <div class="sec-desc">Con el diagnóstico ya establecido, determina el pronóstico y elige las intervenciones adecuadas.</div>
+    <div class="disorder-grid" id="dg-aplicar"></div>
+    <div id="case-container"></div>
+  </div>
+
+  <div class="page" id="page-progreso">
+    <div class="sec-eyebrow">Módulo 3</div>
+    <div class="sec-title">Mi Progreso</div>
+    <div class="prog-grid" id="prog-grid"></div>
+  </div>
+
+  <!-- TEACHER PAGE -->
+  <div class="page" id="page-docente">
+    <div class="sec-eyebrow">Panel Docente</div>
+    <div class="sec-title"><span class="live-dot"></span>Actividad en tiempo real</div>
+    <div id="doc-auto-label" class="auto-lbl" style="margin-bottom:16px;"></div>
+    <div class="doc-stats" id="doc-stats"></div>
+    <div class="filters">
+      <select id="f-paralelo" onchange="renderDocente()"><option value="">Todos los paralelos</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      <input type="text" id="f-nombre" placeholder="Buscar nombre..." oninput="renderDocente()">
+    </div>
+    <div class="doc-tabs">
+      <div class="doc-tab active" onclick="switchDocTab('pronostico')">Pronósticos</div>
+      <div class="doc-tab" onclick="switchDocTab('intervenciones')">Intervenciones</div>
+      <div class="doc-tab" onclick="switchDocTab('resumen')">Resumen</div>
+    </div>
+    <div class="doc-panel active" id="dp-pronostico"></div>
+    <div class="doc-panel" id="dp-intervenciones"></div>
+    <div class="doc-panel" id="dp-resumen"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     GOOGLE SHEETS URL — REEMPLAZA ESTA LÍNEA
+     ══════════════════════════════════════════ -->
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3UsGm-cMew1Q0xJl4n95HY2n5n9142BIM5tb5oH4bbSkMdyKlh-jBVqynRlI8s9w/exec';
+const PASSWORD  = 'palma2025';
+
+// ════════════════════════════════════════════
+// DATA — TRASTORNOS
+// ════════════════════════════════════════════
+const DISORDERS = {
+  'TDAH': {
+    label: 'TDAH (todas las presentaciones)',
+    tag: 'Neurodesarrollo',
+    pronostico: {
+      favorables: [
+        { t: 'Detección e intervención temprana', d: 'El diagnóstico antes de los 7 años y el inicio inmediato de intervención multimodal mejoran sustancialmente el pronóstico académico y social.' },
+        { t: 'Red de apoyo familiar estructurada', d: 'Familias que comprenden el trastorno, aplican límites consistentes y reducen la crítica hostil mejoran la autorregulación del niño.' },
+        { t: 'CI promedio o superior', d: 'Mayores recursos cognitivos compensan parcialmente los déficits ejecutivos en entornos académicos exigentes.' },
+        { t: 'Ausencia de trastornos comórbidos', d: 'La presentación "pura" sin TOC, depresión o TND tiene mejor pronóstico a largo plazo.' },
+      ],
+      desfavorables: [
+        { t: 'Comorbilidad con Trastorno de Conducta', d: 'Es el predictor más robusto de peor pronóstico en la adolescencia: aumenta el riesgo de conducta antisocial y consumo de sustancias.' },
+        { t: 'Contexto familiar caótico o negligente', d: 'La inconsistencia parental y la crítica excesiva amplifican la sintomatología y reducen la adherencia al tratamiento.' },
+        { t: 'Inicio muy temprano con síntomas severos', d: 'Síntomas graves antes de los 5 años se asocian con peor funcionamiento adaptativo en la adultez.' },
+        { t: 'Bajo rendimiento académico persistente', d: 'La acumulación de fracasos escolares genera baja autoestima crónica que perpetúa el ciclo de disfunción.' },
+      ],
+      curso: 'El TDAH es crónico en el 60-70% de los casos que persisten en la adultez. La hiperactividad tiende a disminuir; la inatención suele persistir. Con intervención multimodal temprana, la mayoría logra funcionamiento adaptativo adecuado.',
+      seguimiento: ['Rendimiento académico trimestral', 'Funcionamiento social con pares', 'Comportamiento en casa (escala Conners)', 'Signos de comorbilidades emergentes (ansiedad, depresión)']
+    },
+    intervencion: {
+      modelo: 'Intervención Multimodal con base en Terapia Cognitivo-Conductual (TCC)',
+      primera_linea: true,
+      tecnicas: [
+        { t: 'Entrenamiento en habilidades parentales (EHP)', d: 'Enseña a los padres técnicas de refuerzo positivo, economía de fichas y consecuencias lógicas. Es la intervención psicológica más respaldada para niños menores de 12 años.' },
+        { t: 'Entrenamiento en funciones ejecutivas', d: 'Técnicas de autorregulación, planificación y memoria de trabajo adaptadas al nivel del niño. Incluye el uso de agendas visuales y listas de verificación.' },
+        { t: 'Terapia Cognitivo-Conductual (>12 años)', d: 'Reestructuración cognitiva de creencias de incompetencia, manejo del tiempo, resolución de problemas y control de impulsos.' },
+        { t: 'Técnicas de automonitoreo', d: 'El paciente registra su propio comportamiento (tiempo en tarea, impulsos controlados) para aumentar la autoconciencia ejecutiva.' },
+      ],
+      contraindicaciones: ['Insight-oriented o psicoanalítica como tratamiento único (sin estructura conductual)', 'Terapia de juego no directiva como intervención principal en adolescentes'],
+      duracion: '6-12 meses de intervención activa. Seguimiento trimestral posterior.'
+    },
+    caso: {
+      nombre: 'Sebastián, 9 años — TDAH Presentación Combinada (F90.2)',
+      vigneta: 'Sebastián fue diagnosticado con TDAH Combinado tras evaluación neuropsicológica. Cursa cuarto de básica con bajo rendimiento. Su madre trabaja sola y no siempre puede supervisar las tareas. El padre está ausente. No hay comorbilidades en la evaluación actual. CI Total WISC-V: 96.',
+      pronostico_correcto: 'reservado',
+      recs_correctas: [0, 2, 3],
+      recs: [
+        'Entrenamiento en habilidades parentales (EHP) para la madre',
+        'Terapia psicoanalítica de juego libre sin estructura',
+        'Técnicas de automonitoreo conductual adaptadas a 9 años',
+        'TCC adaptada: resolución de problemas y planificación',
+        'Solo psicoeducación al niño sin trabajo con la familia',
+        'Hipnoterapia para mejorar la concentración'
+      ],
+      explicacion_prog: 'Pronóstico RESERVADO: aunque no hay comorbilidades y el CI es normal, la ausencia de apoyo paterno, la madre sin capacitación en manejo conductual y el bajo rendimiento acumulado son factores de riesgo que justifican cautela.',
+      explicacion_recs: 'Correctas: EHP (madre como agente terapéutico principal), automonitoreo (adecuado para la edad) y TCC estructurada. Incorrectas: la terapia psicoanalítica sin estructura es contraindicada; la psicoeducación sola sin trabajo familiar es insuficiente; la hipnoterapia no tiene evidencia.'
+    }
+  },
+  'TEA': {
+    label: 'Trastorno del Espectro Autista',
+    tag: 'Neurodesarrollo',
+    pronostico: {
+      favorables: [
+        { t: 'Diagnóstico antes de los 3 años con intervención temprana', d: 'La intervención conductual intensiva en los primeros años de vida tiene el mayor impacto en el pronóstico comunicativo y social.' },
+        { t: 'Lenguaje funcional presente antes de los 5 años', d: 'El desarrollo del lenguaje verbal antes de los 5 años es uno de los predictores más sólidos de funcionamiento adaptativo en la adultez.' },
+        { t: 'CI ≥ 70 (sin discapacidad intelectual comórbida)', d: 'La capacidad cognitiva preservada amplía las opciones de intervención y las posibilidades de inclusión educativa y laboral.' },
+        { t: 'Familia con alta capacidad de adaptación y psicoeducación', d: 'Familias que comprenden el TEA, reducen el estrés familiar y adaptan el entorno favorecen el desarrollo del niño.' },
+      ],
+      desfavorables: [
+        { t: 'Nivel de apoyo 3 (requiere apoyo muy notable)', d: 'Mayor severidad implica mayor dependencia funcional a largo plazo y menor probabilidad de vida independiente.' },
+        { t: 'Ausencia de lenguaje verbal a los 5 años', d: 'Predictor de dependencia funcional significativa en la adultez.' },
+        { t: 'Comorbilidad con Discapacidad Intelectual o Epilepsia', d: 'Ambas condiciones limitan el alcance de la intervención y aumentan la carga de cuidado familiar.' },
+        { t: 'Hipersensibilidad sensorial severa', d: 'Limita la participación en entornos educativos regulares y aumenta el riesgo de crisis conductuales.' },
+      ],
+      curso: 'El TEA es un trastorno del neurodesarrollo de carácter crónico. No se "cura", pero el funcionamiento puede mejorar significativamente con intervención temprana e intensiva. Los adultos con TEA Nivel 1 pueden llevar vidas independientes y productivas.',
+      seguimiento: ['Habilidades de comunicación funcional (cada 6 meses)', 'Integración sensorial y conductas autolesivas', 'Funcionamiento adaptativo (Vineland)', 'Salud mental comórbida (ansiedad, depresión en adolescencia)']
+    },
+    intervencion: {
+      modelo: 'Análisis Conductual Aplicado (ABA) y modelos naturalistas (ESDM)',
+      primera_linea: true,
+      tecnicas: [
+        { t: 'Análisis Conductual Aplicado (ABA)', d: 'Intervención basada en evidencia que utiliza refuerzo positivo sistemático para enseñar habilidades funcionales y reducir conductas problemáticas. Requiere mínimo 20-40 horas semanales en casos severos.' },
+        { t: 'Modelo Denver de Inicio Temprano (ESDM)', d: 'Intervención naturalista que integra principios ABA en el juego. Prioriza la comunicación espontánea y la reciprocidad social para niños de 12-48 meses.' },
+        { t: 'Entrenamiento en Comunicación Funcional', d: 'Enseña al niño a comunicar necesidades de manera funcional, sustituyendo conductas problemáticas por comunicación verbal o aumentativa (PECS, CAA).' },
+        { t: 'Entrenamiento en Habilidades Sociales (EHS)', d: 'Para TEA Nivel 1: grupos de habilidades sociales que trabajan reconocimiento emocional, turnos conversacionales y lectura de claves sociales.' },
+      ],
+      contraindicaciones: ['Terapia de juego libre sin estructura conductual como intervención principal', 'Enfoques exclusivamente verbales/insight en niveles 2-3 sin lenguaje funcional'],
+      duracion: 'Intervención temprana intensiva: 2-3 años. Apoyo continuo adaptado al nivel y la edad a lo largo del desarrollo.'
+    },
+    caso: {
+      nombre: 'Valentina, 7 años — TEA Nivel 1 (F84.0)',
+      vigneta: 'Valentina fue diagnosticada con TEA Nivel 1. Tiene lenguaje funcional y CI no verbal de 108. Asiste a escuela regular con apoyo. Su mayor dificultad está en las relaciones sociales y la hipersensibilidad auditiva. La familia está altamente comprometida con la intervención.',
+      pronostico_correcto: 'favorable',
+      recs_correctas: [1, 3, 4],
+      recs: [
+        'ABA intensivo 40h/semana (indicado para Nivel 2-3, no para Nivel 1 con lenguaje)',
+        'Entrenamiento en Habilidades Sociales en grupo (EHS)',
+        'Solo terapia de juego libre sin estructura conductual',
+        'Integración sensorial para hipersensibilidad auditiva',
+        'Psicoeducación a la familia sobre TEA y adaptaciones en casa',
+        'Terapia cognitivo-conductual no adaptada para adultos neurotípicos'
+      ],
+      explicacion_prog: 'Pronóstico FAVORABLE: Valentina tiene lenguaje funcional, CI conservado, diagnóstico a los 7 años con familia comprometida y ausencia de DI comórbida. Todos los factores protectores están presentes.',
+      explicacion_recs: 'Correctas: EHS en grupo (adecuado para Nivel 1), integración sensorial (hipersensibilidad auditiva identificada) y psicoeducación familiar. El ABA intensivo 40h/sem está indicado para niveles más severos. La terapia de juego libre sin estructura y la TCC no adaptada son insuficientes.'
+    }
+  },
+  'TAG': {
+    label: 'Trastorno de Ansiedad Generalizada',
+    tag: 'Ansiedad',
+    pronostico: {
+      favorables: [
+        { t: 'Reconocimiento temprano y psicoeducación', d: 'Pacientes que comprenden el mecanismo del TAG (ciclo preocupación-evitación) y aceptan el tratamiento tienen mejor adherencia y respuesta.' },
+        { t: 'Ausencia de comorbilidades de Eje I', d: 'TAG sin depresión mayor, abuso de sustancias u otros trastornos ansiosos tiene mejor respuesta al tratamiento.' },
+        { t: 'Alta motivación y recursos cognitivos', d: 'El TAG responde bien a la TCC; pacientes con capacidad de introspección y habilidades lingüísticas aprovechan mejor las técnicas.' },
+        { t: 'Red de apoyo social activa', d: 'El aislamiento social amplifica la rumiación. Las relaciones cercanas actúan como reguladores emocionales naturales.' },
+      ],
+      desfavorables: [
+        { t: 'Comorbilidad con Trastorno Depresivo Mayor', d: 'La depresión reduce la energía disponible para el trabajo terapéutico y aumenta la desesperanza. El TAG-Depresión tiene peor pronóstico que cada uno por separado.' },
+        { t: 'Cronicidad mayor a 5 años sin tratamiento', d: 'La preocupación crónica genera cambios en el estilo cognitivo que hacen más difícil la reestructuración.' },
+        { t: 'Intolerancia a la incertidumbre severa', d: 'La intolerancia a la incertidumbre es el núcleo cognitivo del TAG; cuando es extrema, la habituación terapéutica es más lenta.' },
+        { t: 'Uso de alcohol u otros sedantes como automedicación', d: 'Aumenta el riesgo de dependencia y complica el proceso terapéutico con síndrome de abstinencia.' },
+      ],
+      curso: 'El TAG tiene un curso crónico y fluctuante. Sin tratamiento, raramente remite espontáneamente. Con TCC, la tasa de respuesta es del 50-60% en el primer ciclo. La TCC produce cambios más duraderos que la farmacología sola.',
+      seguimiento: ['Nivel de preocupación (GAD-7 mensual)', 'Calidad del sueño', 'Síntomas somáticos (tensión muscular, fatiga)', 'Signos de depresión comórbida emergente']
+    },
+    intervencion: {
+      modelo: 'Terapia Cognitivo-Conductual (TCC) — Protocolo de Intolerancia a la Incertidumbre (Dugas)',
+      primera_linea: true,
+      tecnicas: [
+        { t: 'Psicoeducación sobre el ciclo del TAG', d: 'El paciente comprende el modelo cognitivo: cómo la preocupación funciona como evitación, qué la mantiene y por qué la seguridad buscada perpetúa el problema.' },
+        { t: 'Reestructuración cognitiva de creencias sobre la preocupación', d: 'Identificación y cuestionamiento de creencias positivas ("preocuparme me prepara") y negativas ("no puedo controlar mis pensamientos") sobre la preocupación.' },
+        { t: 'Exposición a la incertidumbre', d: 'Experimentos conductuales graduales que confrontan al paciente con situaciones de incertidumbre tolerables, rompiendo la evitación cognitiva.' },
+        { t: 'Entrenamiento en resolución de problemas', d: 'Diferencia entre problemas reales (que tienen solución) y problemas hipotéticos (que no la tienen). Redirige la energía cognitiva hacia la acción cuando corresponde.' },
+        { t: 'Técnicas de relajación y mindfulness', d: 'Reducen la activación fisiológica (tensión muscular, insomnio). El mindfulness entrena la observación desapegada de pensamientos sin fusionarse con ellos.' },
+      ],
+      contraindicaciones: ['Terapia de apoyo empático sin componente cognitivo como tratamiento único', 'Supresión activa de pensamientos (contraproducente en ansiedad — efecto rebote)'],
+      duracion: '12-20 sesiones de TCC (protocolo de Dugas). Seguimiento mensual por 6 meses post-tratamiento.'
+    },
+    caso: {
+      nombre: 'Marco, 34 años — TAG (F41.1)',
+      vigneta: 'Marco fue diagnosticado con TAG de 8 meses de evolución. Sin comorbilidades psiquiátricas. GAD-7: 16. PSWQ: 68/80. Tiene empleo estable, pareja y red social activa. Sin consumo de sustancias. Motivado para el tratamiento y con alto nivel educativo.',
+      pronostico_correcto: 'favorable',
+      recs_correctas: [0, 2, 4],
+      recs: [
+        'TCC con protocolo de intolerancia a la incertidumbre (Dugas)',
+        'Supresión activa de pensamientos ansiosos',
+        'Reestructuración cognitiva + exposición a la incertidumbre',
+        'Terapia de apoyo empático sin componente cognitivo (tratamiento único)',
+        'Entrenamiento en resolución de problemas + mindfulness',
+        'Intervención exclusivamente farmacológica sin psicoterapia'
+      ],
+      explicacion_prog: 'Pronóstico FAVORABLE: evolución corta (8 meses), sin comorbilidades, alta motivación, red de apoyo activa y recursos cognitivos elevados. Todos los factores protectores presentes.',
+      explicacion_recs: 'Correctas: TCC con protocolo Dugas (primera línea), reestructuración cognitiva + exposición (técnicas centrales del protocolo), mindfulness + resolución de problemas. Incorrectas: la supresión activa de pensamientos produce efecto rebote y está contraindicada. La terapia de apoyo sin componente cognitivo es insuficiente como tratamiento único. La intervención exclusivamente farmacológica sin psicoterapia tiene menor eficacia a largo plazo.'
+    }
+  },
+  'TLP': {
+    label: 'T. Límite de la Personalidad',
+    tag: 'Personalidad Clúster B',
+    pronostico: {
+      favorables: [
+        { t: 'Acceso a tratamiento especializado (DBT)', d: 'La Terapia Dialéctico-Conductual tiene la evidencia más sólida para TLP. Pacientes que la reciben muestran reducción significativa de autolesiones y hospitalizaciones.' },
+        { t: 'Motivación para el tratamiento y capacidad de insight', d: 'El TLP responde a tratamientos que requieren compromiso activo del paciente. La motivación intrínseca es predictor clave.' },
+        { t: 'Ausencia de trauma complejo severo', d: 'Aunque el TLP frecuentemente co-ocurre con trauma, la ausencia de PTSD complejo facilita el trabajo con la regulación emocional.' },
+        { t: 'Red de apoyo estable (al menos una relación segura)', d: 'Un vínculo seguro —sea con un familiar, amigo o terapeuta— actúa como regulador externo durante el proceso.' },
+      ],
+      desfavorables: [
+        { t: 'Comorbilidad con TAP o trastornos de sustancias', d: 'La combinación TLP + TAP o TLP + abuso de sustancias es el perfil de peor pronóstico en los trastornos de personalidad.' },
+        { t: 'Intentos de suicidio repetidos de alta letalidad', d: 'Predictor de mortalidad real. El TLP tiene una tasa de suicidio consumado del 8-10% en el largo plazo.' },
+        { t: 'Inestabilidad laboral crónica y aislamiento social', d: 'La ausencia de estructura social y laboral amplifica la sensación de vacío y el riesgo de crisis.' },
+        { t: 'Historia de abandono temprano severo y trauma de apego', d: 'El trauma de apego precoz hace más difícil el establecimiento de la alianza terapéutica, que es el vehículo central del cambio.' },
+      ],
+      curso: 'Contrario a la creencia popular, el TLP mejora con el tiempo. El 50% de los pacientes ya no cumple criterios a los 10 años de seguimiento. Los síntomas impulsivos y las crisis mejoran primero; la identidad difusa y el vacío crónico son los más resistentes.',
+      seguimiento: ['Frecuencia de autolesiones y conductas parasuicidas', 'Estabilidad laboral y relacional', 'Número de hospitalizaciones o visitas a urgencias', 'Funcionamiento general (GAF)']
+    },
+    intervencion: {
+      modelo: 'Terapia Dialéctico-Conductual (DBT) — Marsha Linehan',
+      primera_linea: true,
+      tecnicas: [
+        { t: 'Habilidades de mindfulness (DBT)', d: 'Núcleo de todas las habilidades DBT. El paciente aprende a observar y describir su experiencia sin juzgarla ni actuar impulsivamente sobre ella.' },
+        { t: 'Regulación emocional', d: 'Identificar y nombrar emociones, reducir la vulnerabilidad emocional (sueño, alimentación, ejercicio), aumentar las emociones positivas.' },
+        { t: 'Tolerancia al malestar', d: 'Técnicas para sobrevivir crisis sin empeorar la situación: TIPP (temperatura, ejercicio intenso, respiración), distracción, autotranquilización.' },
+        { t: 'Efectividad interpersonal', d: 'Habilidades para mantener relaciones (GIVE), obtener lo que se quiere (DEAR MAN) y mantener el auto-respeto (FAST).' },
+        { t: 'Análisis en cadena conductual', d: 'Análisis funcional de conductas problema (autolesiones, crisis) para identificar el eslabón de intervención y el reforzador que mantiene la conducta.' },
+      ],
+      contraindicaciones: ['Terapia psicodinámica sin protocolo de manejo de crisis como tratamiento único', 'Enfoques que refuerzan la dependencia sin trabajar autonomía'],
+      duracion: 'DBT estándar: 1 año de tratamiento (grupo de habilidades + sesión individual semanal + entrenamiento de habilidades). Seguimiento mínimo 2 años.'
+    },
+    caso: {
+      nombre: 'Diana, 28 años — T. Límite de la Personalidad (F60.3)',
+      vigneta: 'Diana fue diagnosticada con TLP. Historia de automutilación recurrente y dos intentos de sobredosis. Inestabilidad laboral marcada. Sin consumo activo de sustancias. Sin diagnóstico de TAP. Actualmente motivada para el tratamiento tras la última crisis. Red de apoyo limitada a la pareja actual.',
+      pronostico_correcto: 'reservado',
+      recs_correctas: [0, 2, 3],
+      recs: [
+        'DBT: módulo de tolerancia al malestar y manejo de crisis',
+        'Terapia psicodinámica libre sin protocolo de crisis como único tratamiento',
+        'DBT: habilidades de regulación emocional y mindfulness',
+        'Análisis en cadena conductual de los episodios de automutilación',
+        'Solo psicoeducación psiquiátrica sin intervención psicológica',
+        'TCC para trauma sin evaluar riesgo suicida activo primero'
+      ],
+      explicacion_prog: 'Pronóstico RESERVADO: aunque está motivada y no tiene TAP ni sustancias, los intentos de suicidio previos de alta letalidad, la inestabilidad laboral crónica y la red de apoyo frágil generan incertidumbre pronóstica que justifica cautela.',
+      explicacion_recs: 'Correctas: tolerancia al malestar (urgente dado el historial de crisis), regulación emocional + mindfulness (núcleo DBT), y análisis en cadena (para entender los episodios de automutilación). Incorrectas: la terapia psicodinámica sin protocolo de manejo de crisis es contraindicada en TLP activo. La psicoeducación sola es insuficiente. Comenzar TCC de trauma sin estabilización previa puede desestabilizar más al paciente.'
+    }
+  },
+  'TNP': {
+    label: 'T. Narcisista de la Personalidad',
+    tag: 'Personalidad Clúster B',
+    pronostico: {
+      favorables: [
+        { t: 'Consulta voluntaria y reconocimiento mínimo de impacto en otros', d: 'El mayor obstáculo del TNP es la falta de motivación intrínseca para cambiar. El reconocimiento de consecuencias interpersonales es un punto de entrada terapéutico.' },
+        { t: 'Ausencia de TAP comórbido', d: 'El TNP sin componente antisocial tiene mejor pronóstico terapéutico. La adición de TAP reduce drásticamente la capacidad de empatía.' },
+        { t: 'Capacidad de introspección y vocabulario emocional', d: 'La terapia requiere acceso al mundo interno; pacientes con mayor capacidad introspectiva responden mejor a los enfoques basados en mentalización.' },
+      ],
+      desfavorables: [
+        { t: 'Ausencia total de motivación para el cambio', d: 'La mayoría de los pacientes con TNP llega por presión externa (pareja, trabajo). Sin motivación intrínseca mínima, el pronóstico es muy pobre.' },
+        { t: 'Narcisismo maligno (TNP + rasgos antisociales + sadismo)', d: 'La combinación de grandiosidad, falta de empatía y crueldad deliberada es el perfil de peor pronóstico en todos los trastornos de personalidad.' },
+        { t: 'Historia de fracasos terapéuticos múltiples', d: 'El TNP tiene alta tasa de abandono terapéutico cuando aparece la "herida narcisista" producida por el proceso. Los fracasos previos aumentan la resistencia.' },
+      ],
+      curso: 'El TNP es uno de los trastornos de personalidad con menor tasa de cambio en estudios de seguimiento. Sin embargo, la Terapia Basada en Mentalización y la Terapia Cognitiva de Beck muestran resultados prometedores. El trabajo es de largo plazo (2-4 años mínimo).',
+      seguimiento: ['Calidad de las relaciones interpersonales', 'Funcionamiento laboral (conflictos reportados)', 'Capacidad de reconocimiento emocional propio y ajeno', 'Mantenimiento de la alianza terapéutica']
+    },
+    intervencion: {
+      modelo: 'Terapia Basada en Mentalización (MBT) / Terapia Cognitiva de Beck para Trastornos de Personalidad',
+      primera_linea: false,
+      tecnicas: [
+        { t: 'Mentalización del estado mental propio y ajeno', d: 'El terapeuta modela la capacidad de comprender los estados mentales propios y de los demás. Trabaja la "ceguera afectiva" característica del TNP.' },
+        { t: 'Exploración de la vergüenza encubierta', d: 'Detrás de la grandiosidad hay vergüenza profunda. La terapia explora con cuidado la vulnerabilidad sin humillar al paciente (lo que provocaría abandono o narcisismo de herida).' },
+        { t: 'Trabajo con la empatía de manera gradual y no confrontativa', d: 'Ejercicios de perspectiva social graduales. La confrontación directa de la falta de empatía es contraproducente; se trabaja con preguntas socráticas.' },
+        { t: 'Identificación de esquemas maladaptativos (Beck)', d: 'Esquemas de grandiosidad, privación emocional y defectuosidad. La terapia cognitiva trabaja la modificación de estos esquemas con registros y experimentos conductuales.' },
+      ],
+      contraindicaciones: ['Confrontación directa y agresiva de la grandiosidad (provoca abandono o ruptura de alianza)', 'Interpretaciones psicodinámicas prematuras antes de establecer alianza sólida'],
+      duracion: '2-4 años de proceso terapéutico. El cambio en trastornos de personalidad es gradual. No exigir metas de corto plazo.'
+    },
+    caso: {
+      nombre: 'Andrés, 42 años — T. Narcisista de la Personalidad (F60.81)',
+      vigneta: 'Andrés llega derivado por RR.HH. tras 3 renuncias de su equipo. Refiere que el problema "son los demás". No hay TAP comórbido. CI elevado. Sin historial psiquiátrico previo. Acepta asistir solo para "demostrar que él no es el problema".',
+      pronostico_correcto: 'reservado',
+      recs_correctas: [1, 3, 4],
+      recs: [
+        'Confrontación directa de la grandiosidad en las primeras sesiones',
+        'Terapia Basada en Mentalización (MBT): exploración de vergüenza encubierta',
+        'Solo técnicas conductuales sin trabajo de esquemas profundos',
+        'Identificación de esquemas de grandiosidad (Beck) con registros cognitivos',
+        'Trabajo gradual en empatía con técnicas de perspectiva social',
+        'Psicoeducación grupal con otros pacientes con TNP (riesgo de competencia)'
+      ],
+      explicacion_prog: 'Pronóstico RESERVADO: la motivación extrínseca (presión laboral) es frágil, el nivel de insight es mínimo y la historia clínica sugiere patrón crónico. Sin embargo, la ausencia de TAP y el CI elevado son factores protectores que justifican el intento terapéutico.',
+      explicacion_recs: 'Correctas: MBT con exploración de vergüenza (abordaje central), identificación de esquemas con Beck y trabajo gradual en empatía. Incorrectas: la confrontación directa en las primeras sesiones rompe la alianza y provoca abandono. Las técnicas conductuales solas no abordan los esquemas nucleares. El grupo con otros TNP genera dinámicas de competencia contraproducentes.'
+    }
+  }
+};
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let mode = 'student'; // 'student' | 'teacher'
+let student = { nombre: '', paralelo: '' };
+let progress = {}; // { disorderKey: { q1: bool, q2: bool, app: bool } }
+let submissions = []; // local cache of teacher submissions
+let autoRefreshTimer = null;
+let autoCountdown = 30;
+
+// ════════════════════════════════════════════
+// SPLASH
+// ════════════════════════════════════════════
+function setRole(r) {
+  mode = r;
+  document.querySelectorAll('.role-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&r==='student')||(i===1&&r==='teacher')));
+  document.getElementById('rs-student').classList.toggle('active', r==='student');
+  document.getElementById('rs-teacher').classList.toggle('active', r==='teacher');
+}
+
+function loginStudent() {
+  const n = document.getElementById('inp-nombre').value.trim();
+  const p = document.getElementById('inp-paralelo').value;
+  if (!n || !p) { toast('Completa todos los campos'); return; }
+  student = { nombre: n, paralelo: p };
+  loadLocalProgress();
+  launchApp('student');
+}
+
+function loginTeacher() {
+  if (document.getElementById('inp-pwd').value !== PASSWORD) {
+    document.getElementById('pwd-err').style.display = 'block'; return;
+  }
+  launchApp('teacher');
+}
+
+function launchApp(role) {
+  document.getElementById('screen-splash').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  buildNav(role);
+  document.getElementById('h-badge').textContent = role === 'teacher' ? 'Docente · Psic. Palma' : student.nombre + ' · ' + student.paralelo;
+  if (role === 'teacher') {
+    showPage('page-docente');
+    loadSheetData();
+    startAutoRefresh();
+  } else {
+    showPage('page-aprender');
+    renderDisorderGrids();
+    renderProgreso();
+  }
+}
+
+function logout() {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  location.reload();
+}
+
+// ════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════
+function buildNav(role) {
+  const nav = document.getElementById('app-nav');
+  if (role === 'teacher') {
+    nav.innerHTML = '<div class="nav-tab active" onclick="showPage(\'page-docente\')">📊 Panel Docente</div>';
+  } else {
+    nav.innerHTML = `
+      <div class="nav-tab active" onclick="showPage('page-aprender')">📚 Aprender</div>
+      <div class="nav-tab" onclick="showPage('page-aplicar')">🔬 Aplicar</div>
+      <div class="nav-tab" onclick="showPage('page-progreso',this)">📈 Mi Progreso</div>`;
+  }
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (id === 'page-progreso') renderProgreso();
+}
+
+// ════════════════════════════════════════════
+// PROGRESS
+// ════════════════════════════════════════════
+function loadLocalProgress() {
+  try { const s = localStorage.getItem('pp_' + student.nombre); if (s) progress = JSON.parse(s); } catch(e) {}
+}
+function saveLocalProgress() {
+  try { localStorage.setItem('pp_' + student.nombre, JSON.stringify(progress)); } catch(e) {}
+}
+function getP(key, field) { return progress[key] && progress[key][field]; }
+function setP(key, field, val) {
+  if (!progress[key]) progress[key] = {};
+  progress[key][field] = val;
+  saveLocalProgress();
+}
+
+// ════════════════════════════════════════════
+// DISORDER GRIDS
+// ════════════════════════════════════════════
+function renderDisorderGrids() {
+  ['aprender','aplicar'].forEach(section => {
+    const grid = document.getElementById('dg-' + section);
+    grid.innerHTML = '';
+    Object.entries(DISORDERS).forEach(([key, d]) => {
+      const q1 = getP(key,'q1'); const q2 = getP(key,'q2'); const app = getP(key,'app');
+      let statusText = section === 'aprender'
+        ? (q1 && q2 ? '✓ Teoría dominada' : q1 ? 'Quiz 2 pendiente' : 'Comenzar')
+        : (app ? '✓ Completado' : (q1 && q2 ? 'Disponible' : '🔒 Completa teoría primero'));
+      const btn = document.createElement('button');
+      btn.className = 'd-btn';
+      btn.innerHTML = d.label + '<span class="d-tag">' + d.tag + '</span><span class="d-status">' + statusText + '</span>';
+      btn.onclick = () => section === 'aprender' ? openTheory(key) : openCase(key);
+      grid.appendChild(btn);
+    });
+  });
+}
+
+// ════════════════════════════════════════════
+// THEORY
+// ════════════════════════════════════════════
+function openTheory(key) {
+  const d = DISORDERS[key];
+  const q1done = getP(key,'q1'); const q2done = getP(key,'q2');
+  const container = document.getElementById('theory-container');
+
+  container.innerHTML = `
+    <div class="theory-nav" id="tnav-${key}">
+      <div class="t-tab active" id="tt1-${key}" onclick="switchTTab('${key}',1)">1. Pronóstico</div>
+      <div class="t-tab${q1done?'':' locked'}" id="tt2-${key}" onclick="${q1done?"switchTTab('"+key+"',2)":''}" >2. Intervención</div>
+    </div>
+    <div class="t-panel active" id="tp1-${key}">${buildPronosticoPanel(key,d)}</div>
+    <div class="t-panel" id="tp2-${key}">${q1done ? buildIntervencionPanel(key,d) : ''}</div>`;
+}
+
+function switchTTab(key, n) {
+  if (n===2 && !getP(key,'q1')) return;
+  [1,2].forEach(i => {
+    document.getElementById('tp'+i+'-'+key).classList.toggle('active', i===n);
+    document.getElementById('tt'+i+'-'+key).classList.toggle('active', i===n);
+  });
+  if (n===2 && !document.getElementById('tp2-'+key).innerHTML.trim()) {
+    document.getElementById('tp2-'+key).innerHTML = buildIntervencionPanel(key, DISORDERS[key]);
+  }
+}
+
+function buildPronosticoPanel(key, d) {
+  const p = d.pronostico;
+  const q1done = getP(key,'q1');
+  return `
+    <div class="theory-block">
+      <h3><span class="icon">🟢</span>Factores que MEJORAN el pronóstico</h3>
+      <ul class="theory-list">${p.favorables.map(f=>`<li class="good"><strong>${f.t}</strong>${f.d}</li>`).join('')}</ul>
+    </div>
+    <div class="theory-block">
+      <h3><span class="icon">🔴</span>Factores que EMPEORAN el pronóstico</h3>
+      <ul class="theory-list">${p.desfavorables.map(f=>`<li class="bad"><strong>${f.t}</strong>${f.d}</li>`).join('')}</ul>
+    </div>
+    <div class="theory-block">
+      <h3><span class="icon">📈</span>Curso esperado del trastorno</h3>
+      <p style="font-size:13px;line-height:1.7;color:var(--text)">${p.curso}</p>
+    </div>
+    <div class="theory-block">
+      <h3><span class="icon">👁</span>Indicadores de seguimiento clínico</h3>
+      <ul class="theory-list">${p.seguimiento.map(s=>`<li class="neutral">${s}</li>`).join('')}</ul>
+    </div>
+    ${q1done ? '<div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:6px;padding:12px 16px;font-size:13px;color:var(--green);margin-top:16px;">✓ Quiz de pronóstico superado. Ve a la pestaña Intervención.</div>' : buildQuiz1(key, d)}`;
+}
+
+function buildIntervencionPanel(key, d) {
+  const iv = d.intervencion;
+  const q2done = getP(key,'q2');
+  return `
+    <div class="theory-block">
+      <h3><span class="icon">🏆</span>Modelo de primera línea</h3>
+      <p style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px;">${iv.modelo}</p>
+      ${iv.primera_linea ? '<span class="badge b-green">Evidencia nivel A</span>' : '<span class="badge b-amber">Evidencia nivel B</span>'}
+    </div>
+    <div class="theory-block">
+      <h3><span class="icon">🔧</span>Técnicas específicas</h3>
+      <ul class="theory-list">${iv.tecnicas.map(t=>`<li class="tech"><strong>${t.t}</strong>${t.d}</li>`).join('')}</ul>
+    </div>
+    <div class="theory-block">
+      <h3><span class="icon">⚠️</span>Contraindicaciones de enfoque</h3>
+      <ul class="theory-list">${iv.contraindicaciones.map(c=>`<li class="warn">${c}</li>`).join('')}</ul>
+    </div>
+    <div class="theory-block">
+      <h3><span class="icon">⏱</span>Duración y frecuencia</h3>
+      <p style="font-size:13px;line-height:1.7;color:var(--text)">${iv.duracion}</p>
+    </div>
+    ${q2done ? '<div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:6px;padding:12px 16px;font-size:13px;color:var(--green);margin-top:16px;">✓ Teoría completada. Puedes ir al módulo Aplicar.</div>' : buildQuiz2(key, d)}`;
+}
+
+// ── QUIZ 1: pronóstico ──
+const Q1 = {
+  'TDAH': [
+    { q:'¿Cuál es el factor de PEOR pronóstico en el TDAH infantil?', opts:['CI por debajo del promedio','Comorbilidad con Trastorno de Conducta','Inicio de síntomas antes de los 7 años','Presentación combinada'], ans:1, exp:'La comorbilidad con Trastorno de Conducta predice peor pronóstico adolescente, mayor riesgo de conducta antisocial y consumo de sustancias.' },
+    { q:'Un niño con TDAH cuya madre aprendió técnicas conductuales específicas tiene un pronóstico...', opts:['Reservado, el TDAH siempre tiene mal pronóstico','Favorable, la familia entrenada es factor protector clave','Indeterminado, el entrenamiento parental no influye en el pronóstico','Grave, la familia crea dependencia'], ans:1, exp:'El entrenamiento parental en habilidades conductuales es uno de los factores protectores más robustos en el TDAH infantil.' },
+    { q:'¿Qué afirmación sobre el curso del TDAH es correcta según la evidencia?', opts:['Siempre remite totalmente en la adultez','Desaparece completamente después de los 18 años','Persiste en el 60-70% de los casos en la adultez; la hiperactividad tiende a disminuir más que la inatención','Es un trastorno exclusivamente de la infancia que no afecta a adultos'], ans:2, exp:'El TDAH persiste en la adultez en el 60-70% de los casos. La hiperactividad se reduce; la inatención tiende a ser más persistente.' }
+  ],
+  'TEA': [
+    { q:'¿Cuál es el predictor más importante de funcionamiento adaptativo en la adultez en el TEA?', opts:['El nivel de apoyo asignado (1, 2 o 3)','El desarrollo del lenguaje verbal antes de los 5 años','La ausencia de estereotipias motoras','El género del paciente'], ans:1, exp:'El lenguaje verbal funcional antes de los 5 años es el predictor más sólido de funcionamiento adaptativo e independencia en la adultez.' },
+    { q:'Un niño con TEA Nivel 1, sin DI comórbida y con familia comprometida tiene un pronóstico:', opts:['Grave por la cronicidad del TEA','Favorable por la presencia de factores protectores','Reservado siempre en el TEA','Indeterminado hasta la adolescencia'], ans:1, exp:'Nivel 1 + sin DI + familia comprometida = factores protectores múltiples que hacen el pronóstico favorable.' },
+    { q:'¿Qué afirmación sobre el curso del TEA es incorrecta?', opts:['El TEA no se cura pero el funcionamiento puede mejorar','Los adultos con TEA Nivel 1 pueden llevar vidas independientes','El TEA se resuelve completamente con intervención temprana','La intervención temprana impacta significativamente el pronóstico'], ans:2, exp:'El TEA es crónico. No desaparece con el tratamiento, aunque el funcionamiento mejora sustancialmente con intervención temprana.' }
+  ],
+  'TAG': [
+    { q:'¿Por qué la comorbilidad TAG + Depresión Mayor empeora el pronóstico?', opts:['La depresión aumenta la preocupación crónica solamente','La depresión reduce la energía para el trabajo terapéutico y aumenta la desesperanza','Son el mismo diagnóstico','No hay evidencia de que empeore el pronóstico'], ans:1, exp:'La depresión reduce la capacidad de acción, aumenta la desesperanza y hace más difícil el compromiso con las tareas terapéuticas.' },
+    { q:'Marco tiene TAG sin comorbilidades, está motivado y tiene red de apoyo activa. Su pronóstico es:', opts:['Grave, el TAG siempre es crónico y resistente','Reservado por la severidad de los síntomas','Favorable por la presencia de factores protectores múltiples','Indeterminado hasta iniciar tratamiento'], ans:2, exp:'Los factores protectores (sin comorbilidades, motivación, red social) apuntan a un pronóstico favorable con tratamiento adecuado.' },
+    { q:'¿Cuál es la tasa de respuesta a TCC en el primer ciclo de tratamiento del TAG?', opts:['10-20%','30-40%','50-60%','80-90%'], ans:2, exp:'La TCC tiene una tasa de respuesta del 50-60% en el primer ciclo, que puede aumentar con ciclos adicionales o combinación con farmacología.' }
+  ],
+  'TLP': [
+    { q:'¿Cuál es el factor de PEOR pronóstico en el TLP?', opts:['La inestabilidad afectiva reactiva','La comorbilidad con TAP o trastornos de sustancias','La historia de trauma de apego','Los intentos de suicidio de baja letalidad'], ans:1, exp:'TLP + TAP o TLP + abuso de sustancias es el perfil de peor pronóstico en los trastornos de personalidad.' },
+    { q:'¿Qué afirmación sobre el curso del TLP a largo plazo es correcta?', opts:['El TLP empeora inevitablemente con el tiempo','El 50% ya no cumple criterios a los 10 años','El TLP nunca mejora sin farmacología','Los síntomas de identidad difusa mejoran primero'], ans:1, exp:'Estudios de seguimiento muestran que el 50% de pacientes con TLP ya no cumple criterios a los 10 años. Los síntomas impulsivos mejoran antes que los identitarios.' },
+    { q:'En el TLP, ¿cuál síntoma es el más resistente al cambio terapéutico?', opts:['Las autolesiones','Las crisis relacionales agudas','La identidad difusa y el sentimiento crónico de vacío','La inestabilidad afectiva reactiva'], ans:2, exp:'La identidad difusa y el vacío crónico son los síntomas más resistentes. La impulsividad y las crisis agudas responden antes.' }
+  ],
+  'TNP': [
+    { q:'¿Por qué la ausencia de motivación intrínseca es el mayor obstáculo en el TNP?', opts:['Porque hace imposible el diagnóstico','Porque el TNP requiere compromiso activo para modificar esquemas profundos; sin motivación el proceso no avanza','Porque los medicamentos no funcionan sin motivación','Porque el TNP no responde a ningún tratamiento psicológico'], ans:1, exp:'El cambio en trastornos de personalidad requiere trabajo activo sobre esquemas profundos. Sin motivación mínima, el proceso terapéutico no puede arrancar.' },
+    { q:'¿Qué factor SÍ mejora el pronóstico del TNP?', opts:['Presión externa exclusiva como motivo de consulta','Narcisismo maligno con rasgos antisociales','Capacidad de introspección y vocabulario emocional preservado','Múltiples fracasos terapéuticos previos'], ans:2, exp:'La capacidad de introspección permite acceder al mundo interno del paciente, que es el vehículo central del cambio en las terapias de personalidad.' },
+    { q:'En el TNP, la confrontación directa de la grandiosidad en las primeras sesiones:', opts:['Es la técnica más efectiva para generar insight rápido','Provoca abandono del tratamiento por herida narcisista','Es recomendada en el protocolo de Beck','No tiene ningún efecto'], ans:1, exp:'La confrontación directa activa la "herida narcisista" y produce abandono del tratamiento. El abordaje debe ser gradual y no confrontativo.' }
+  ]
+};
+
+const Q2 = {
+  'TDAH': [
+    { q:'¿Cuál es la intervención psicológica más respaldada para TDAH en menores de 12 años?', opts:['Terapia psicoanalítica individual','Entrenamiento en Habilidades Parentales (EHP)','Hipnoterapia','Terapia de juego no directiva'], ans:1, exp:'El EHP tiene la evidencia más sólida para TDAH infantil. Los padres aprenden a ser agentes de cambio conductual.' },
+    { q:'¿Qué técnica del TDAH enseña al paciente a registrar su propio comportamiento?', opts:['Economía de fichas','Técnica de automonitoreo','Reestructuración cognitiva','Desensibilización sistemática'], ans:1, exp:'El automonitoreo aumenta la autoconciencia ejecutiva: el paciente registra tiempo en tarea, impulsos controlados, etc.' },
+    { q:'¿Qué enfoque está CONTRAINDICADO como tratamiento único del TDAH?', opts:['Entrenamiento parental conductual','TCC con técnicas ejecutivas','Terapia de insight-oriented sin estructura conductual','Técnicas de automonitoreo'], ans:2, exp:'Los enfoques de insight sin estructura conductual no abordan los déficits ejecutivos y de regulación que son el núcleo del TDAH.' }
+  ],
+  'TEA': [
+    { q:'¿Qué intervención psicológica tiene la mayor evidencia para TEA severo (Niveles 2-3)?', opts:['Terapia psicodinámica individual','Análisis Conductual Aplicado (ABA)','TCC estándar para adultos','Terapia de juego libre no directiva'], ans:1, exp:'El ABA es la intervención con mayor evidencia empírica para TEA, especialmente en reducción de conductas problema y enseñanza de habilidades funcionales.' },
+    { q:'¿Para qué perfil de TEA está indicado el Entrenamiento en Habilidades Sociales (EHS) en grupo?', opts:['TEA Nivel 3 sin lenguaje','TEA Nivel 2 con DI comórbida','TEA Nivel 1 con lenguaje funcional','Todos los niveles por igual'], ans:2, exp:'El EHS en grupo es más adecuado para TEA Nivel 1, donde el lenguaje funcional permite participar en dinámicas grupales y trabajar turnos conversacionales.' },
+    { q:'¿Cuál es el principal objetivo del Modelo Denver de Inicio Temprano (ESDM)?', opts:['Eliminar las estereotipias motoras','Entrenar habilidades académicas formales','Promover comunicación espontánea y reciprocidad social en contexto de juego natural','Mejorar exclusivamente el procesamiento sensorial'], ans:2, exp:'El ESDM usa el juego como vehículo para enseñar comunicación y reciprocidad social de manera naturalista en niños de 12-48 meses.' }
+  ],
+  'TAG': [
+    { q:'¿Cuál es el protocolo de TCC específicamente diseñado para el TAG y su núcleo cognitivo?', opts:['Protocolo de Activación Conductual (Jacobson)','Protocolo de Intolerancia a la Incertidumbre (Dugas)','Terapia de Aceptación y Compromiso (ACT) sin componente cognitivo','Terapia Interpersonal (TIP)'], ans:1, exp:'El protocolo de Dugas aborda directamente la intolerancia a la incertidumbre, que es el núcleo cognitivo del TAG.' },
+    { q:'¿Por qué la supresión activa de pensamientos está CONTRAINDICADA en el TAG?', opts:['Porque es demasiado confrontativa para el paciente','Por el efecto rebote: suprimir pensamientos ansiosos los hace más frecuentes e intensos','Porque es exclusiva para el TOC','Porque requiere habilidades avanzadas de mindfulness previas'], ans:1, exp:'El efecto rebote (o efecto del oso blanco de Wegner) demuestra que intentar suprimir pensamientos aumenta su frecuencia. El mindfulness entrena observación sin supresión.' },
+    { q:'¿Qué diferencia la exposición a la incertidumbre del TAG de la exposición in vivo del TOC?', opts:['Son exactamente la misma técnica','En el TAG se expone a situaciones de incertidumbre (no tener el control/certeza); en el TOC se expone a estímulos desencadenantes específicos sin realizar compulsiones','El TOC usa exposición imaginaria; el TAG no','No hay diferencia clínica relevante'], ans:1, exp:'En el TAG, la exposición trabaja la intolerancia a no saber. En el TOC, la exposición + prevención de respuesta trabaja el malestar ante estímulos y la supresión de compulsiones.' }
+  ],
+  'TLP': [
+    { q:'¿Cuál es el tratamiento de primera línea con mayor evidencia para el TLP?', opts:['Terapia Psicoanalítica Clásica','Terapia Cognitivo-Conductual estándar','Terapia Dialéctico-Conductual (DBT) de Marsha Linehan','Terapia de Aceptación y Compromiso sin módulo de crisis'], ans:2, exp:'La DBT de Linehan es el tratamiento con más evidencia para TLP: reduce autolesiones, hospitalizaciones y abandonos terapéuticos.' },
+    { q:'¿Qué habilidad DBT es el núcleo de todos los demás módulos?', opts:['Tolerancia al malestar','Regulación emocional','Efectividad interpersonal','Mindfulness'], ans:3, exp:'El mindfulness es el núcleo de la DBT. Todas las demás habilidades (tolerancia al malestar, regulación emocional, efectividad interpersonal) requieren observar la experiencia sin actuar impulsivamente.' },
+    { q:'¿Cuál es el objetivo del análisis en cadena conductual en la DBT?', opts:['Enseñar al paciente a suprimir pensamientos negativos','Identificar el eslabón vulnerable en la cadena de conductas problema para intervenir antes de la crisis','Generar insight sobre el origen traumático de la conducta','Establecer límites con el paciente de manera directiva'], ans:1, exp:'El análisis en cadena identifica vulnerabilidades, eventos precipitantes, pensamientos, emociones y conductas en secuencia, para localizar el punto de intervención más efectivo.' }
+  ],
+  'TNP': [
+    { q:'¿Por qué la Terapia Basada en Mentalización (MBT) está indicada para el TNP?', opts:['Porque confronta directamente la grandiosidad','Porque trabaja la "ceguera afectiva" y la capacidad de comprender estados mentales propios y ajenos, sin humillar al paciente','Porque es una terapia conductual estructurada','Porque es de corta duración y bajo costo'], ans:1, exp:'El TNP implica dificultad para mentalizar (entender el estado interno propio y ajeno). La MBT trabaja esto sin confrontación directa que provocaría abandono.' },
+    { q:'En la terapia de Beck para TNP, ¿qué esquema maladaptativo es central?', opts:['Esquema de abandono','Esquema de grandiosidad y privación emocional encubierta','Esquema de desconfianza','Esquema de fracaso'], ans:1, exp:'El esquema de grandiosidad (soy especial, las reglas no aplican para mí) y la privación emocional encubierta (nadie me ha valorado realmente) son los esquemas centrales del TNP.' },
+    { q:'¿Cuánto tiempo mínimo requiere el tratamiento psicológico de los trastornos de personalidad?', opts:['3-6 meses','6-12 meses','2-4 años','5-10 años'], ans:2, exp:'Los trastornos de personalidad implican cambios en estructuras cognitivo-afectivas profundas. El cambio real requiere mínimo 2-4 años de proceso terapéutico continuo.' }
+  ]
+};
+
+function buildQuiz(key, questions, quizNum) {
+  return `<div class="quiz-gate" id="quiz${quizNum}-${key}">
+    <h3>Quiz ${quizNum} — ${quizNum===1?'Pronóstico':'Intervención'}</h3>
+    <p>Responde correctamente 2 de 3 para desbloquear la siguiente sección.</p>
+    ${questions.map((q,i)=>`
+      <div class="q-item" id="qi${quizNum}-${key}-${i}">
+        <div class="q-text">${i+1}. ${q.q}</div>
+        <div class="q-opts" id="qo${quizNum}-${key}-${i}">
+          ${shuffleOpts(q.opts, q.ans).map((o,j)=>`<button class="q-opt" data-correct="${o.correct}" onclick="selectQuizOpt(this,'${key}',${quizNum},${i})">${o.text}</button>`).join('')}
+        </div>
+        <div class="q-fb" id="qfb${quizNum}-${key}-${i}"></div>
+      </div>`).join('')}
+    <button class="btn-check-quiz" onclick="checkQuiz('${key}',${quizNum})">Verificar respuestas →</button>
+    <div class="quiz-result" id="qr${quizNum}-${key}"></div>
+  </div>`;
+}
+
+function buildQuiz1(key, d) { return buildQuiz(key, Q1[key], 1); }
+function buildQuiz2(key, d) { return buildQuiz(key, Q2[key], 2); }
+
+function shuffleOpts(opts, ans) {
+  const arr = opts.map((text,i) => ({text, correct: i===ans}));
+  for (let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+let quizSelections = {}; // { 'key-q-i': correctness }
+function selectQuizOpt(btn, key, qn, qi) {
+  const parent = document.getElementById('qo'+qn+'-'+key+'-'+qi);
+  parent.querySelectorAll('.q-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function checkQuiz(key, qn) {
+  const qs = qn===1 ? Q1[key] : Q2[key];
+  let correct = 0;
+  let allAnswered = true;
+  qs.forEach((q,i) => {
+    const opts = document.querySelectorAll(`#qo${qn}-${key}-${i} .q-opt`);
+    const selected = document.querySelector(`#qo${qn}-${key}-${i} .q-opt.selected`);
+    if (!selected) { allAnswered = false; return; }
+    opts.forEach(b => b.disabled = true);
+    const isCorrect = selected.dataset.correct === 'true';
+    if (isCorrect) { selected.classList.add('correct'); correct++; }
+    else {
+      selected.classList.add('wrong');
+      opts.forEach(b => { if (b.dataset.correct==='true') b.classList.add('reveal'); });
+    }
+    const fb = document.getElementById(`qfb${qn}-${key}-${i}`);
+    fb.style.display = 'block';
+    fb.className = 'q-fb ' + (isCorrect?'ok':'fail');
+    fb.textContent = (isCorrect?'✓ ':'✗ ') + q.exp;
+  });
+  if (!allAnswered) { toast('Responde todas las preguntas'); return; }
+  const btn = document.querySelector(`#quiz${qn}-${key} .btn-check-quiz`);
+  btn.style.display = 'none';
+  const result = document.getElementById(`qr${qn}-${key}`);
+  result.style.display = 'block';
+  if (correct >= 2) {
+    result.className = 'quiz-result pass';
+    result.textContent = `✓ ${correct}/3 correctas — ¡Superado! ${qn===1 ? 'Ve a la pestaña Intervención.' : 'Puedes ir al módulo Aplicar.'}`;
+    setP(key, qn===1?'q1':'q2', true);
+    renderDisorderGrids();
+    if (qn===1) {
+      setTimeout(()=>{ document.getElementById('tt2-'+key).classList.remove('locked'); }, 400);
+    }
+  } else {
+    result.className = 'quiz-result fail';
+    result.innerHTML = `✗ Solo ${correct}/3 correctas. Revisa la teoría y <button onclick="retryQuiz('${key}',${qn})" style="background:none;border:none;color:var(--red);font-weight:600;cursor:pointer;font-size:13px;">intenta de nuevo →</button>`;
+  }
+}
+
+function retryQuiz(key, qn) { openTheory(key); if (qn===2) setTimeout(()=>switchTTab(key,2),100); }
+
+// ════════════════════════════════════════════
+// CASE APPLICATION
+// ════════════════════════════════════════════
+function openCase(key) {
+  if (!getP(key,'q1') || !getP(key,'q2')) {
+    document.getElementById('case-container').innerHTML = `<div class="locked-msg">🔒 Completa primero el módulo de teoría (Pronóstico + Intervención) del diagnóstico seleccionado.</div>`;
+    return;
+  }
+  const done = getP(key,'app');
+  const d = DISORDERS[key];
+  const c = d.caso;
+  const recsHtml = c.recs.map((r,i) => `<div class="rec-opt${done?(c.recs_correctas.includes(i)?' correct-ans':(done.selRecs&&done.selRecs.includes(i)?' wrong-ans':'')):''}${!done?' selectable':''}" data-idx="${i}" onclick="${done?'':''}">${r}</div>`).join('');
+
+  document.getElementById('case-container').innerHTML = `
+    <div class="case-box">
+      <h3>📋 Caso clínico</h3>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--navy);margin-bottom:8px;">${c.nombre}</div>
+      <div class="vignette">${c.vigneta}</div>
+    </div>
+    <div class="case-box">
+      <h3>🔮 Paso 1 — Pronóstico</h3>
+      <div class="prog-label">Selecciona el nivel de pronóstico justificado por los datos del caso:</div>
+      <div class="prognosis-opts" id="prog-opts-${key}">
+        <div class="prog-opt${done&&done.prog==='favorable'?' selected-fav':''}" data-val="favorable" onclick="${done?'':''}">${done?'':''} Favorable</div>
+        <div class="prog-opt${done&&done.prog==='reservado'?' selected-res':''}" data-val="reservado" onclick="${done?'':''}">${done?'':''} Reservado</div>
+        <div class="prog-opt${done&&done.prog==='grave'?' selected-grav':''}" data-val="grave" onclick="${done?'':''}">${done?'':''} Grave</div>
+      </div>
+      <div class="justif-area">
+        <label>Justifica el pronóstico (menciona los factores del caso):</label>
+        <textarea id="ta-prog-${key}" placeholder="Ej: El pronóstico es favorable porque el paciente tiene... (cita factores del caso)" ${done?'disabled':''}>${done?done.justProg:''}</textarea>
+      </div>
+    </div>
+    <div class="case-box">
+      <h3>💊 Paso 2 — Intervención psicoterapéutica</h3>
+      <div class="prog-label">Selecciona exactamente <strong>3 intervenciones</strong> adecuadas para este caso:</div>
+      <div class="rec-counter" id="rc-${key}">0 / 3 seleccionadas</div>
+      <div class="rec-grid" id="rg-${key}">${recsHtml}</div>
+      <div class="justif-area">
+        <label>Justifica por qué elegiste esas intervenciones:</label>
+        <textarea id="ta-rec-${key}" placeholder="Explica por qué cada intervención seleccionada es adecuada para este paciente específico." ${done?'disabled':''}>${done?done.justRec:''}</textarea>
+      </div>
+    </div>
+    ${done ? buildCaseResult(key, done) : `<button class="btn-submit-app" onclick="submitCase('${key}')">Enviar evaluación →</button>`}
+    <div class="app-result" id="ar-${key}"></div>`;
+
+  if (!done) {
+    // Prog opts
+    document.querySelectorAll(`#prog-opts-${key} .prog-opt`).forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(`#prog-opts-${key} .prog-opt`).forEach(b => b.className='prog-opt');
+        const v = btn.dataset.val;
+        btn.classList.add(v==='favorable'?'selected-fav':v==='reservado'?'selected-res':'selected-grav');
+      };
+    });
+    // Rec opts
+    document.querySelectorAll(`#rg-${key} .rec-opt`).forEach(btn => {
+      btn.onclick = () => {
+        const sel = document.querySelectorAll(`#rg-${key} .rec-opt.selected`);
+        if (btn.classList.contains('selected')) { btn.classList.remove('selected'); }
+        else if (sel.length < 3) { btn.classList.add('selected'); }
+        else { toast('Solo puedes seleccionar 3 intervenciones'); return; }
+        const n = document.querySelectorAll(`#rg-${key} .rec-opt.selected`).length;
+        document.getElementById('rc-'+key).textContent = n + ' / 3 seleccionadas';
+      };
+    });
+  }
+}
+
+function buildCaseResult(key, done) {
+  const c = DISORDERS[key].caso;
+  const progOk = done.prog === c.pronostico_correcto;
+  const selRecs = done.selRecs || [];
+  const recsOk = c.recs_correctas.every(i => selRecs.includes(i)) && selRecs.every(i => c.recs_correctas.includes(i));
+  const score = (progOk?1:0) + (recsOk?1:0);
+  const cls = score===2?'ok':'partial';
+  return `<div class="app-result ${cls}" style="display:block">
+    <h4>${score===2?'✓ Evaluación completada correctamente':'⚠ Evaluación completada con observaciones'}</h4>
+    <p><strong>Pronóstico:</strong> ${progOk?'✓ Correcto':'✗ El pronóstico correcto era: '+c.pronostico_correcto.toUpperCase()}. ${c.explicacion_prog}</p>
+    <p style="margin-top:8px"><strong>Intervenciones:</strong> ${recsOk?'✓ Correctas':'✗ Selección incorrecta o incompleta'}. ${c.explicacion_recs}</p>
+  </div>`;
+}
+
+function submitCase(key) {
+  const c = DISORDERS[key].caso;
+  const progBtn = document.querySelector(`#prog-opts-${key} .selected-fav, #prog-opts-${key} .selected-res, #prog-opts-${key} .selected-grav`);
+  const selRecs = [...document.querySelectorAll(`#rg-${key} .rec-opt.selected`)].map(b => parseInt(b.dataset.idx));
+  const justProg = document.getElementById('ta-prog-'+key).value.trim();
+  const justRec  = document.getElementById('ta-rec-'+key).value.trim();
+
+  if (!progBtn) { toast('Selecciona un nivel de pronóstico'); return; }
+  if (selRecs.length !== 3) { toast('Selecciona exactamente 3 intervenciones'); return; }
+  if (justProg.length < 20) { toast('Escribe una justificación más detallada del pronóstico'); return; }
+  if (justRec.length < 20) { toast('Escribe una justificación más detallada de las intervenciones'); return; }
+
+  const prog = progBtn.dataset.val;
+  const progOk = prog === c.pronostico_correcto;
+  const recsOk = c.recs_correctas.every(i=>selRecs.includes(i)) && selRecs.every(i=>c.recs_correctas.includes(i));
+  const score = (progOk?1:0) + (recsOk?1:0);
+
+  const result = { prog, selRecs, justProg, justRec };
+  setP(key, 'app', result);
+
+  // Disable inputs
+  document.querySelectorAll(`#prog-opts-${key} .prog-opt`).forEach(b => b.style.pointerEvents='none');
+  document.querySelectorAll(`#rg-${key} .rec-opt`).forEach((b,i) => {
+    b.classList.remove('selected','selectable');
+    if (c.recs_correctas.includes(i)) b.classList.add('correct-ans');
+    else if (selRecs.includes(i)) b.classList.add('wrong-ans');
+    b.style.pointerEvents='none';
+  });
+  document.getElementById('ta-prog-'+key).disabled = true;
+  document.getElementById('ta-rec-'+key).disabled = true;
+  document.querySelector(`#case-container .btn-submit-app`).style.display='none';
+
+  const ar = document.getElementById('ar-'+key);
+  ar.style.display='block';
+  ar.className='app-result '+(score===2?'ok':'partial');
+  ar.innerHTML=`<h4>${score===2?'✓ Evaluación completada correctamente':'⚠ Evaluación completada con observaciones'}</h4>
+    <p><strong>Pronóstico:</strong> ${progOk?'✓ Correcto':'✗ El correcto era '+c.pronostico_correcto.toUpperCase()}. ${c.explicacion_prog}</p>
+    <p style="margin-top:8px"><strong>Intervenciones:</strong> ${recsOk?'✓ Correctas':'✗ Selección incorrecta'}. ${c.explicacion_recs}</p>`;
+
+  renderDisorderGrids();
+
+  // Send to Sheet
+  sendToSheet({
+    tipo: 'pronostico',
+    nombre: student.nombre, paralelo: student.paralelo,
+    diagnostico: DISORDERS[key].label,
+    pronostico_elegido: prog,
+    pronostico_correcto: c.pronostico_correcto,
+    prog_ok: progOk?'Sí':'No',
+    intervenciones: selRecs.map(i=>c.recs[i]).join(' | '),
+    recs_ok: recsOk?'Sí':'No',
+    justificacion_prog: justProg,
+    justificacion_recs: justRec,
+    puntaje: score+'/2',
+    fecha: new Date().toLocaleString('es-EC')
+  });
+  toast('✓ Evaluación enviada');
+}
+
+// ════════════════════════════════════════════
+// PROGRESO
+// ════════════════════════════════════════════
+function renderProgreso() {
+  const grid = document.getElementById('prog-grid');
+  grid.innerHTML = '';
+  Object.entries(DISORDERS).forEach(([key, d]) => {
+    const q1=getP(key,'q1'), q2=getP(key,'q2'), app=getP(key,'app');
+    const card = document.createElement('div');
+    card.className = 'prog-card';
+    card.innerHTML = `<h4>${d.label}</h4>
+      <div class="stage-row"><div class="stage-dot ${q1?'done':'pending'}"></div><span>Quiz Pronóstico ${q1?'✓':''}</span></div>
+      <div class="stage-row"><div class="stage-dot ${q2?'done':(q1?'pending':'locked')}"></div><span>Quiz Intervención ${q2?'✓':''}</span></div>
+      <div class="stage-row"><div class="stage-dot ${app?'done':(q1&&q2?'pending':'locked')}"></div><span>Caso aplicado ${app?'✓':''}</span></div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════════════
+// DOCENTE
+// ════════════════════════════════════════════
+let sheetData = [];
+
+async function loadSheetData() {
+  if (!SHEET_URL || SHEET_URL==='TU_URL_GOOGLE_APPS_SCRIPT_AQUI') {
+    sheetData = [
+      {nombre:'Ana Torres',paralelo:'A',diagnostico:'TDAH (todas las presentaciones)',pronostico_elegido:'reservado',pronostico_correcto:'reservado',prog_ok:'Sí',intervenciones:'Entrenamiento en habilidades parentales (EHP) para la madre | Técnicas de automonitoreo conductual adaptadas a 9 años | TCC adaptada: resolución de problemas y planificación',recs_ok:'Sí',justificacion_prog:'El caso presenta padre ausente y madre sin entrenamiento, lo cual es un factor de riesgo.',justificacion_recs:'El EHP es primera línea, el automonitoreo es adecuado para la edad y la TCC trabaja planificación.',puntaje:'2/2',fecha:'06/07/2026 09:10'},
+      {nombre:'Carlos Mendoza',paralelo:'A',diagnostico:'T. Límite de la Personalidad',pronostico_elegido:'favorable',pronostico_correcto:'reservado',prog_ok:'No',intervenciones:'DBT: módulo de tolerancia al malestar y manejo de crisis | DBT: habilidades de regulación emocional y mindfulness | Terapia psicodinámica libre sin protocolo de crisis como único tratamiento',recs_ok:'No',justificacion_prog:'Vi que tiene motivación y no tiene TAP.',justificacion_recs:'Elegí DBT y psicodinámica pensando en el trauma.',puntaje:'0/2',fecha:'06/07/2026 09:22'},
+      {nombre:'María Guzmán',paralelo:'B',diagnostico:'TAG (F41.1)',pronostico_elegido:'favorable',pronostico_correcto:'favorable',prog_ok:'Sí',intervenciones:'TCC con protocolo de intolerancia a la incertidumbre (Dugas) | Reestructuración cognitiva + exposición a la incertidumbre | Entrenamiento en resolución de problemas + mindfulness',recs_ok:'Sí',justificacion_prog:'Sin comorbilidades, motivado, red de apoyo activa y CI elevado.',justificacion_recs:'El protocolo de Dugas es primera línea; la reestructuración y la exposición son sus técnicas centrales.',puntaje:'2/2',fecha:'06/07/2026 09:35'},
+    ];
+    renderDocente();
+    return;
+  }
+  try {
+    const res = await fetch(SHEET_URL+'?action=getPronosticos');
+    const json = await res.json();
+    sheetData = json.data || [];
+  } catch(e) {}
+  renderDocente();
+}
+
+function startAutoRefresh() {
+  autoRefreshTimer = setInterval(() => {
+    loadSheetData();
+    autoCountdown = 30;
+  }, 30000);
+  setInterval(() => {
+    autoCountdown--;
+    if (autoCountdown <= 0) autoCountdown = 30;
+    const el = document.getElementById('doc-auto-label');
+    if (el) el.textContent = 'Actualizando en ' + autoCountdown + 's · Última actualización: ' + new Date().toLocaleTimeString('es-EC');
+  }, 1000);
+}
+
+function getFilteredData() {
+  const paralelo = document.getElementById('f-paralelo').value;
+  const nombre = document.getElementById('f-nombre').value.toLowerCase();
+  return sheetData.filter(r =>
+    (!paralelo || r.paralelo===paralelo) &&
+    (!nombre || (r.nombre||'').toLowerCase().includes(nombre))
+  );
+}
+
+function renderDocente() {
+  const data = getFilteredData();
+  const stats = document.getElementById('doc-stats');
+  const estudiantes = [...new Set(data.map(r=>r.nombre))].length;
+  const correctos = data.filter(r=>r.prog_ok==='Sí'&&r.recs_ok==='Sí').length;
+  const pct = data.length ? Math.round(correctos/data.length*100) : '—';
+  stats.innerHTML = `
+    <div class="doc-stat"><div class="v">${data.length}</div><div class="l">Envíos totales</div></div>
+    <div class="doc-stat"><div class="v">${estudiantes}</div><div class="l">Estudiantes</div></div>
+    <div class="doc-stat"><div class="v">${correctos}</div><div class="l">Completos (2/2)</div></div>
+    <div class="doc-stat"><div class="v">${pct}${pct!=='—'?'%':''}</div><div class="l">% acierto global</div></div>`;
+
+  // Pronósticos
+  renderDPProg(data);
+  renderDPRecs(data);
+  renderDPResumen(data);
+}
+
+function renderDPProg(data) {
+  const el = document.getElementById('dp-pronostico');
+  if (!data.length) { el.innerHTML='<div class="empty">Sin registros todavía.</div>'; return; }
+  el.innerHTML=`<table><thead><tr><th>Estudiante</th><th>Paralelo</th><th>Diagnóstico</th><th>Pronóstico elegido</th><th>Correcto</th><th>Justificación</th><th>Fecha</th></tr></thead><tbody>
+    ${data.map(r=>`<tr>
+      <td><strong>${r.nombre}</strong></td><td>${r.paralelo}</td>
+      <td style="font-size:11px;font-weight:600;color:var(--navy)">${r.diagnostico}</td>
+      <td><span class="badge ${r.pronostico_elegido==='favorable'?'b-green':r.pronostico_elegido==='reservado'?'b-amber':'b-red'}">${r.pronostico_elegido}</span></td>
+      <td><span class="badge ${r.prog_ok==='Sí'?'b-green':'b-red'}">${r.prog_ok}</span></td>
+      <td style="font-size:11px;color:var(--muted);max-width:220px">${r.justificacion_prog}</td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--muted)">${r.fecha}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderDPRecs(data) {
+  const el = document.getElementById('dp-intervenciones');
+  if (!data.length) { el.innerHTML='<div class="empty">Sin registros todavía.</div>'; return; }
+  el.innerHTML=`<table><thead><tr><th>Estudiante</th><th>Paralelo</th><th>Diagnóstico</th><th>Intervenciones elegidas</th><th>Correcto</th><th>Justificación</th></tr></thead><tbody>
+    ${data.map(r=>`<tr>
+      <td><strong>${r.nombre}</strong></td><td>${r.paralelo}</td>
+      <td style="font-size:11px;font-weight:600;color:var(--navy)">${r.diagnostico}</td>
+      <td style="font-size:11px;max-width:200px">${r.intervenciones}</td>
+      <td><span class="badge ${r.recs_ok==='Sí'?'b-green':'b-red'}">${r.recs_ok}</span></td>
+      <td style="font-size:11px;color:var(--muted);max-width:220px">${r.justificacion_recs}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderDPResumen(data) {
+  const el = document.getElementById('dp-resumen');
+  const por = {};
+  data.forEach(r => {
+    if (!por[r.nombre]) por[r.nombre]={paralelo:r.paralelo, total:0, correctos:0};
+    por[r.nombre].total++;
+    if (r.prog_ok==='Sí'&&r.recs_ok==='Sí') por[r.nombre].correctos++;
+  });
+  if (!Object.keys(por).length) { el.innerHTML='<div class="empty">Sin registros todavía.</div>'; return; }
+  el.innerHTML=`<table><thead><tr><th>Estudiante</th><th>Paralelo</th><th>Envíos</th><th>Completos (2/2)</th><th>% Acierto</th></tr></thead><tbody>
+    ${Object.entries(por).map(([nombre,d])=>`<tr>
+      <td><strong>${nombre}</strong></td><td>${d.paralelo}</td>
+      <td style="font-family:var(--mono)">${d.total}</td>
+      <td style="font-family:var(--mono)">${d.correctos}</td>
+      <td><span class="badge ${d.total?Math.round(d.correctos/d.total*100)>=70?'b-green':'b-red':''}">
+        ${d.total?Math.round(d.correctos/d.total*100)+'%':'—'}</span></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function switchDocTab(id) {
+  document.querySelectorAll('.doc-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.doc-panel').forEach(p=>p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('dp-'+id).classList.add('active');
+}
+
+// ════════════════════════════════════════════
+// GOOGLE SHEETS
+// ════════════════════════════════════════════
+async function sendToSheet(data) {
+  if (!SHEET_URL||SHEET_URL==='TU_URL_GOOGLE_APPS_SCRIPT_AQUI') return;
+  try {
+    await fetch(SHEET_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+  } catch(e){}
+}
+
+// ════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
